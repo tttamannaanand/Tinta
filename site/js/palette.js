@@ -9,6 +9,18 @@ const els = {
   status: document.getElementById('status'),
 };
 
+// Track names, artists, photo captions and photographer names come from
+// Spotify/Unsplash and get interpolated into innerHTML, so escape them -
+// otherwise a title like "Heroes" (with quotes) cuts the attribute short.
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function setStatus(msg) {
   els.status.textContent = msg || '';
 }
@@ -76,11 +88,11 @@ function renderTracklist(tracks, genres) {
   els.tracklist.innerHTML = tracks.map((t) => `
     <div class="track-embed">
       <iframe
-        src="https://open.spotify.com/embed/track/${t.id}?utm_source=generator&theme=0"
+        src="https://open.spotify.com/embed/track/${encodeURIComponent(t.id)}?utm_source=generator&theme=0"
         width="100%" height="80" frameborder="0"
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
         loading="lazy"
-        title="${t.name} by ${t.artist}"
+        title="${escapeHtml(`${t.name} by ${t.artist}`)}"
       ></iframe>
     </div>
   `).join('');
@@ -120,10 +132,10 @@ function renderMoodboard(images) {
   // Unsplash itself, with utm_source params on both links - this isn't
   // optional decoration, it's a condition of using the free API.
   els.moodboard.innerHTML = images.map((img) => `
-    <a class="mb-tile" href="${img.links.html}?utm_source=mood_palette&utm_medium=referral" target="_blank" rel="noopener">
-      <img src="${img.urls.small}" alt="${img.alt_description || 'mood photo'}" loading="lazy">
+    <a class="mb-tile" href="${escapeHtml(img.links.html)}?utm_source=mood_palette&utm_medium=referral" target="_blank" rel="noopener">
+      <img src="${escapeHtml(img.urls.small)}" alt="${escapeHtml(img.alt_description || 'mood photo')}" loading="lazy">
       <span class="mb-credit">
-        Photo: <a href="${img.user.links.html}?utm_source=mood_palette&utm_medium=referral" target="_blank" rel="noopener">${img.user.name}</a>
+        Photo: <a href="${escapeHtml(img.user.links.html)}?utm_source=mood_palette&utm_medium=referral" target="_blank" rel="noopener">${escapeHtml(img.user.name)}</a>
         on <a href="https://unsplash.com/?utm_source=mood_palette&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>
       </span>
     </a>
