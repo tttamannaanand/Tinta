@@ -131,14 +131,21 @@ function renderMoodboard(images) {
   // Unsplash API guidelines require attributing the photographer AND
   // Unsplash itself, with utm_source params on both links - this isn't
   // optional decoration, it's a condition of using the free API.
+  //
+  // The tile is a <div>, not an <a>: links can't nest, so an <a> tile with
+  // the credit links inside gets split apart by the HTML parser and the
+  // credits end up outside the tile. The photo link and the credit links
+  // sit side by side instead.
   els.moodboard.innerHTML = images.map((img) => `
-    <a class="mb-tile" href="${escapeHtml(img.links.html)}?utm_source=mood_palette&utm_medium=referral" target="_blank" rel="noopener">
-      <img src="${escapeHtml(img.urls.small)}" alt="${escapeHtml(img.alt_description || 'mood photo')}" loading="lazy">
+    <div class="mb-tile">
+      <a class="mb-photo" href="${escapeHtml(img.links.html)}?utm_source=mood_palette&utm_medium=referral" target="_blank" rel="noopener">
+        <img src="${escapeHtml(img.urls.small)}" alt="${escapeHtml(img.alt_description || 'mood photo')}" loading="lazy">
+      </a>
       <span class="mb-credit">
         Photo: <a href="${escapeHtml(img.user.links.html)}?utm_source=mood_palette&utm_medium=referral" target="_blank" rel="noopener">${escapeHtml(img.user.name)}</a>
         on <a href="https://unsplash.com/?utm_source=mood_palette&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>
       </span>
-    </a>
+    </div>
   `).join('');
 }
 
